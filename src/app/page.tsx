@@ -138,8 +138,10 @@ export default async function Home() {
   const favRank = (p: Product) => (isFavorite(p) ? 0 : p.editorPick ? 1 : p.tags.includes("관심낮음") ? 3 : 2);
   const favFirst = (list: Product[]) => list.map((p, i) => ({ p, i })).sort((a, b) => favRank(a.p) - favRank(b.p) || a.i - b.i).map((x) => x.p);
 
+  // 지금 열리는 팝업스토어 — 귀여운 아이템 바로 밑에 따로 둔다 (아래 코너 목록에서는 뺐다)
+  const popups = favFirst(popupItems(products));
+
   const corners: { ja: string; title: string; note?: string; href: string; tape: string; items: Product[] }[] = [
-    { ja: "ポップアップ", title: "지금 열리는 팝업스토어", note: "기간이 끝나면 살 수 없어요", href: "/popup", tape: "var(--color-mint)", items: popupItems(products) },
     { ja: "コラボ", title: "콜라보 한정 아이템", note: "브랜드 × 캐릭터 · 브랜드 × 브랜드", href: "/collab", tape: "var(--color-lilac)", items: live.filter((p) => hasTag(p, "コラボ")) },
     { ja: "キャラクター & ガチャ", title: "캐릭터 · 가챠", href: "/category/character", tape: "var(--color-pink-deep)", items: characterAndGacha(products) },
     { ja: "ファッション", title: "패션 · 액세서리", href: "/category/fashion", tape: "var(--color-sky)", items: live.filter((p) => p.category === "fashion") },
@@ -177,6 +179,14 @@ export default async function Home() {
           <section>
             <SectionTitle ja="今週のかわいい" title="이번 주 발견한 귀여운 아이템" note="최근 일주일, 한국에서 사랑받을 만한 것부터" href="/products" tape="var(--color-pink-deep)" />
             <Rail products={cute.filter((p) => !heroIds.has(p.id))} />
+          </section>
+        )}
+
+        {/* ポップアップ — 귀여운 아이템 바로 밑 */}
+        {popups.length > 0 && (
+          <section>
+            <SectionTitle ja="ポップアップ" title="지금 열리는 팝업스토어" note="기간이 끝나면 살 수 없어요" href="/popup" tape="var(--color-mint)" />
+            <Rail products={popups} />
           </section>
         )}
 
